@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset='UTF-8'>
+    <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+    <title>THÀNH VN Control</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Arial, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container { 
+            background: rgba(255,255,255,0.95); 
+            padding: 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 400px;
+            width: 100%;
+        }
+        h1 { 
+            text-align: center; 
+            color: #764ba2; 
+            margin-bottom: 10px;
+            font-size: 32px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 18px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #764ba2;
+            box-shadow: 0 0 10px rgba(118, 75, 162, 0.3);
+        }
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+        }
+        button:active {
+            transform: scale(0.98);
+            box-shadow: 0 2px 10px rgba(118, 75, 162, 0.4);
+        }
+        .hint {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+        .saved-ip {
+            background: #e8f5e9;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #2e7d32;
+            font-size: 14px;
+        }
+        #status {
+            margin-top: 15px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            text-align: center;
+            color: #856404;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class='container'>
+        <h1>🎮 THÀNH VN</h1>
+        <div class='subtitle'>Remote Control Panel</div>
+        
+        <div id="savedIpDiv" style="display:none;" class="saved-ip">
+            Last IP: <span id="lastIp"></span>
+            <button onclick="useSavedIp()" style="margin-top:10px; padding:8px; font-size:14px;">Use This IP</button>
+        </div>
+
+        <div class='input-group'>
+            <label>📡 Nhập IP máy PC:</label>
+            <input type='text' id='ipInput' placeholder='192.168.1.4' value='192.168.1.4'>
+        </div>
+
+        <button onclick='connect()'>🚀 KẾT NỐI</button>
+
+        <div class='hint'>
+            💡 Mở CMD trên PC → gõ <strong>ipconfig</strong><br>
+            Tìm dòng "IPv4 Address"<br>
+            Port mặc định: 8080
+        </div>
+
+        <div id='status'></div>
+    </div>
+
+    <script>
+        // Load saved IP
+        window.onload = function() {
+            const savedIp = localStorage.getItem('pcIp');
+            if (savedIp) {
+                document.getElementById('lastIp').textContent = savedIp;
+                document.getElementById('savedIpDiv').style.display = 'block';
+            }
+        };
+
+        function useSavedIp() {
+            const savedIp = localStorage.getItem('pcIp');
+            document.getElementById('ipInput').value = savedIp;
+            connect();
+        }
+
+        function connect() {
+            const ip = document.getElementById('ipInput').value.trim();
+            
+            if (!ip) {
+                showStatus('❌ Vui lòng nhập IP!', 'error');
+                return;
+            }
+
+            // Validate IP
+            const ipPattern = /^(\d{1,3}\.){3}\d{1,3}$/;
+            if (!ipPattern.test(ip)) {
+                showStatus('❌ IP không hợp lệ! Ví dụ: 192.168.1.4', 'error');
+                return;
+            }
+
+            // Save IP
+            localStorage.setItem('pcIp', ip);
+
+            showStatus('🔄 Đang kết nối...', 'loading');
+
+            // Redirect to control page
+            setTimeout(() => {
+                window.location.href = 'http://' + ip + ':8080';
+            }, 500);
+        }
+
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.style.display = 'block';
+            
+            if (type === 'error') {
+                status.style.background = '#ffebee';
+                status.style.color = '#c62828';
+            } else if (type === 'loading') {
+                status.style.background = '#e3f2fd';
+                status.style.color = '#1565c0';
+            }
+        }
+
+        // Enter to connect
+        document.getElementById('ipInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                connect();
+            }
+        });
+    </script>
+</body>
+</html>
